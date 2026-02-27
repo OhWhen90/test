@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>King Street Gauntlet</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --bg: #fdfaf6;
+            --card-bg: #ffffff;
+            --text: #2f3640;
+            --secret: #a29bfe;
+            --farm: #f0932b;
+            --gold: #fbc531;
+            --btn-bg: #f1f2f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 150px;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+            font-size: 1.05rem;
+            user-select: none;
+        }
+
+        /* Stealth Cursors */
+        h1, h2, h3, .challenge-title, span, label, input, .loc-btn, .btn, .clear-btn, .checkbox-item {
+            cursor: default !important;
+        }
+
+        .header {
+            background: #ffffff;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        h1 { margin: 0 0 10px 0; font-size: 1.4rem; color: var(--text); }
+
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            background: var(--btn-bg);
+            padding: 10px;
+            border-radius: 12px;
+            gap: 5px;
+        }
+
+        .score-box { text-align: center; flex: 1; font-size: 0.75rem; text-transform: uppercase; font-weight: bold; }
+        .score-val { color: var(--primary); display: block; font-size: 1.1rem; }
+        .max-val { font-size: 0.8rem; color: #95a5a6; font-weight: normal; }
+
+        #secret-score-box, #farm-score-box { display: none; }
+        #secret-score-box .score-val { color: var(--secret); }
+        #farm-score-box .score-val { color: var(--farm); }
+
+        .container { padding: 15px; max-width: 550px; margin: auto; }
+        .location-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 20px; }
+
+        .loc-btn {
+            background: var(--card-bg); border: 2px solid var(--secondary); border-radius: 20px;
+            padding: 8px 14px; margin: 2px; color: var(--secondary);
+            font-weight: 700; font-size: 0.9rem; transition: all 0.2s;
+        }
+
+        .challenge-card {
+            background: var(--card-bg); border-radius: 15px; padding: 18px;
+            margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #f1f2f6;
+        }
+
+        .secret-card { background: #fdfaff; border: 2px dashed var(--secret); display: none; animation: fadeIn 0.8s ease; }
+        .farm-card { background: #fffcf9; border: 2px dashed var(--farm); display: none; animation: fadeIn 0.8s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .challenge-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 6px; color: var(--text); }
+        .challenge-desc { font-size: 0.9rem; color: #7f8c8d; margin-bottom: 12px; font-style: italic; }
+
+        .bonus-section { background: #fffafa; padding: 10px; border-radius: 10px; margin-top: 10px; border: 1px inset #fff1f1; transition: opacity 0.3s; }
+        .locked { opacity: 0.35; pointer-events: none; }
+
+        .checkbox-item { display: flex; align-items: flex-start; margin: 10px 0; font-size: 1rem; }
+        input[type="checkbox"] { width: 22px; height: 22px; margin-right: 12px; margin-top: 2px; accent-color: var(--primary); -webkit-appearance: checkbox; }
+
+        .progress-container {
+            width: 100%; height: 12px; background: #eee; border-radius: 6px; margin: 12px 0; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%; width: 0%; background: var(--gold); transition: width 0.4s ease;
+        }
+
+        .name-wrapper { position: relative; width: 100%; margin-bottom: 12px; }
+        .name-input {
+            width: 100%; padding: 12px 40px 12px 12px; border-radius: 8px; border: 2px solid var(--secondary); font-size: 1rem; box-sizing: border-box; font-weight: bold; cursor: text !important;
+        }
+        .clear-btn {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: #dfe6e9; color: #636e72; border: none; border-radius: 50%;
+            width: 24px; height: 24px; font-size: 14px; line-height: 1;
+        }
+
+        .example-box {
+            background: #f9f9f9; border-left: 4px solid var(--secondary); padding: 12px; margin-bottom: 15px; font-size: 0.95rem; line-height: 1.6;
+        }
+        .acrostic { display: block; font-family: monospace; }
+        .acrostic b { color: var(--primary); font-size: 1.1rem; }
+
+        .flipper-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .flipper-loc { font-size: 0.85rem; background: #f9f9f9; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+        .btn { border: none; padding: 14px; width: 100%; border-radius: 12px; font-weight: bold; margin-top: 10px; font-size: 1rem; }
+        .reset-btn { background: #dfe6e9; color: #636e72; }
+        .hide-btn { background: var(--secret); color: white; display: none; margin-bottom: 10px; }
+        .hide-farm-btn { background: var(--farm); color: white; display: none; margin-bottom: 10px; }
+
+        .timer-display { font-family: monospace; font-size: 1.4rem; color: var(--primary); font-weight: bold; display: none; margin: 8px 0; }
+
+        .riddle-box {
+            margin-top: 15px;
+            padding: 20px;
+            background: #fff;
+            border: 2px solid var(--secondary);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            white-space: pre-line;
+        }
+
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="header">
+    <h1>🍻 Staff Crawl: The King Street Gauntlet</h1>
+    <div class="score-display">
+        <div class="score-box">Base<span class="score-val"><span id="base-score">0</span> <span class="max-val">/ <span id="max-base">0</span></span></span></div>
+        <div class="score-box">Bonus<span class="score-val"><span id="bonus-score">0</span> <span class="max-val">/ <span id="max-bonus">0</span></span></span></div>
+        <div id="secret-score-box" class="score-box">Secret<span class="score-val"><span id="secret-score">0</span> <span class="max-val">/ <span id="max-secret">0</span></span></span></div>
+        <div id="farm-score-box" class="score-box">Farm<span class="score-val"><span id="farm-score">0</span> <span class="max-val">/ <span id="max-farm">0</span></span></span></div>
+        <div class="score-box">Total<span class="score-val"><span id="total-score">0</span> <span class="max-val">/ <span id="max-total">0</span></span></span></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="location-container">
+        <button class="loc-btn" onclick="tap('B')">The Bank</button>
+        <button class="loc-btn" onclick="tap('W')">Websters</button>
+        <button class="loc-btn" onclick="tap('K')">Kelly’s</button>
+        <button class="loc-btn" onclick="tap('C')">The Cooper’s</button>
+        <button class="loc-btn" onclick="tap('N')">The Newtown Hotel</button>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">🦸‍♂️ Devouring Delight (WEBSTERS ONLY)</div>
+        <div class="challenge-desc">Perform your best superhero impersonation.</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk root-trigger" data-points="1"> Perform impersonation</label>
+        <div class="bonus-section locked">
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> A non-group member guesses correctly.</label>
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> Impersonate Iron Man</label>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">⚓ The Anchor</div>
+        <div class="challenge-desc">Drink a full drink without letting go of the glass (No shots).</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk" data-points="1"> Drink completed without letting go</label>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">🍹 The Diana Special</div>
+        <div class="challenge-desc">Drink an entire drink using three straws simultaneously.</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk" data-points="1"> Triple-straw mastery</label>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="document.getElementById('grad-1').click()">🎓 The Grad Cap Challenge</div>
+        <div class="challenge-desc">Place an item on your head and throw it off at 3 different stops.</div>
+        <div class="progress-container"><div id="grad-progress" class="progress-bar"></div></div>
+        <div style="display: flex; justify-content: space-around; margin-top: 15px;">
+            <label style="text-align:center; font-size: 0.8rem;">Stop 1<br><input type="checkbox" id="grad-1" class="base-chk" data-points="1"></label>
+            <label id="grad-2-wrapper" class="locked" style="text-align:center; font-size: 0.8rem;">Stop 2<br><input type="checkbox" id="grad-2" class="base-chk" data-points="1"></label>
+            <label id="grad-3-wrapper" class="locked" style="text-align:center; font-size: 0.8rem;">Stop 3<br><input type="checkbox" id="grad-3" class="base-chk" data-points="1"></label>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="document.getElementById('cat-1').click()">🐱 Kitty Cat Call Back</div>
+        <div class="challenge-desc">Find a cat and take a selfie with it.</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk root-trigger" id="cat-1" data-points="1"> Find a cat and take a selfie</label>
+        <div class="bonus-section locked">
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" id="cat-2" data-points="1"> Find a second cat</label>
+            <div id="cat-3-wrapper" class="locked">
+                <label class="checkbox-item" style="margin-left: 15px;"><input type="checkbox" class="bonus-chk" id="cat-3" data-points="1"> Find a third cat</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">🎵 The Staff Anthem</div>
+        <div class="challenge-desc">Write a new verse of the school song about any current staff member.</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk root-trigger" data-points="1"> Verse written</label>
+        <div class="bonus-section locked">
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> Sing it to the room</label>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title">🍺 The Coaster Flip</div>
+        <div class="challenge-desc">1 point for each successful coaster flip per location.</div>
+        <div class="flipper-grid">
+            <div class="flipper-loc"><span>The Bank</span> <span>L <input type="checkbox" class="base-chk" data-points="1"> R <input type="checkbox" class="base-chk" data-points="1"></span></div>
+            <div class="flipper-loc"><span>Websters</span> <span>L <input type="checkbox" class="base-chk" data-points="1"> R <input type="checkbox" class="base-chk" data-points="1"></span></div>
+            <div class="flipper-loc"><span>Kelly’s</span> <span>L <input type="checkbox" class="base-chk" data-points="1"> R <input type="checkbox" class="base-chk" data-points="1"></span></div>
+            <div class="flipper-loc"><span>The Cooper’s</span> <span>L <input type="checkbox" class="base-chk" data-points="1"> R <input type="checkbox" class="base-chk" data-points="1"></span></div>
+            <div class="flipper-loc"><span>The Newtown Hotel</span> <span>L <input type="checkbox" class="base-chk" data-points="1"> R <input type="checkbox" class="base-chk" data-points="1"></span></div>
+        </div>
+    </div>
+
+    <div class="challenge-card" id="grabber-card">
+        <div class="challenge-title" onclick="document.getElementById('timer-trigger').click()">🙋‍♂️ The Attention Grabber</div>
+        <div class="challenge-desc">Keep your right arm raised straight up for 2 minutes.</div>
+        <label class="checkbox-item"><input type="checkbox" id="timer-trigger" class="base-chk root-trigger" data-points="1"> Arm raised for 2 minutes</label>
+        <div id="countdown" class="timer-display">02:00</div>
+        <div class="bonus-section locked">
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> No speaking while arm is up</label>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title">🔠 The Alcoholic Acronym</div>
+        <div class="challenge-desc">Order <b>four</b> different drinks starting with the first <b>four</b> letters of your name.</div>
+        <div class="example-box">
+            <i>Example for <b>Tracey</b>:</i><br>
+            <span class="acrostic"><b>T</b>equila Sunrise, <b>R</b>ibena, <b>A</b>perol Spritz, <b>C</b>rown Lager</span>
+        </div>
+        <div class="name-wrapper">
+            <input type="text" id="name-field" class="name-input" placeholder="Type your name..." maxlength="20">
+            <button class="clear-btn" onclick="clearName()">×</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 5px; padding: 0 10px;">
+            <label style="text-align:center; font-size: 0.8rem;"><span class="letter-label">1st</span><br><input type="checkbox" class="base-chk" data-points="1"></label>
+            <label style="text-align:center; font-size: 0.8rem;"><span class="letter-label">2nd</span><br><input type="checkbox" class="base-chk" data-points="1"></label>
+            <label style="text-align:center; font-size: 0.8rem;"><span class="letter-label">3rd</span><br><input type="checkbox" class="base-chk" data-points="1"></label>
+            <label style="text-align:center; font-size: 0.8rem;"><span class="letter-label">4th</span><br><input type="checkbox" class="base-chk" data-points="1"></label>
+        </div>
+    </div>
+
+    <div class="challenge-card">
+        <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">💬 The Scripted Order</div>
+        <div class="challenge-desc">Order your drink using only scripted phrases.</div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk" data-points="1"> Ordered successfully using script</label>
+    </div>
+
+    <div id="secret-section" class="challenge-card secret-card">
+        <div class="challenge-title" style="color: var(--secret); font-size: 1.2rem;">🕵️ Extra Secrets</div>
+        <div style="margin-bottom: 20px;">
+            <div class="challenge-title">📣 Public Embarrassment Tour (1pt each)</div>
+            <div class="flipper-grid">
+                <div class="flipper-loc"><span>Bank Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Websters Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Kelly’s Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Cooper’s Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Newtown Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+            </div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🌍 Polyglot Principle (4 pts)</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Phrase mastered</label>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🍷 Glandular Redeemer (3 pts)</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="3"> Buy Owen a drink</label>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🥚 Easter Egg (4 pts)</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Consume a whole egg</label>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🥧 Daniella Dish (4 pts)</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Consume a pie</label>
+        </div>
+    </div>
+
+    <div id="farm-section" class="challenge-card farm-card">
+        <div class="challenge-title" style="color: var(--farm); font-size: 1.2rem;">🚜 The Barnyard Bypass</div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🐥 The Poultry Promenade (9 pts)</div>
+            <div class="challenge-desc">Continuously make chicken noises as you cross the road from The Bank to Websters. Don't be a chicken!</div>
+            <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Crossed the road clucking</label>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🐄 The Bovine Boulevard (9 pts)</div>
+            <div class="challenge-desc">Make cow noises on the walk between Websters & Kelly’s or Kelly’s & The Cooper's. A truly legend-dairy walk.</div>
+            <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Moo-ved between stops</label>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="challenge-title">🐎 The Equestrian Expressway (9 pts)</div>
+            <div class="challenge-desc">Make horse noises while crossing the road between The Cooper's and The Newtown Hotel. Quit horsing around!</div>
+            <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Neigh-ed across the road</label>
+        </div>
+    </div>
+
+    <button id="hide-btn" class="btn hide-btn" onclick="hideSecrets()">🙈 Hide Secrets</button>
+    <button id="hide-farm-btn" class="btn hide-farm-btn" onclick="hideFarm()">🚜 Hide Barnyard</button>
+    <button class="btn reset-btn" onclick="resetScores()">Start Fresh</button>
+
+    <div style="text-align: center; margin-top: 30px; padding-bottom: 50px;">
+        <span onclick="toggleRiddle()" style="font-size: 1.8rem; opacity: 0.6;">📜</span>
+        <div id="riddle-text" style="display: none;">
+            <div class="riddle-box">
+                <p style="text-transform: uppercase; color: var(--secondary); font-weight: bold; margin-bottom: 15px; text-align: center; font-size: 1.1rem;">The Royal Pendulum</p>
+                <p style="font-style: italic; color: #636e72; font-size: 1rem; line-height: 1.8; text-align: center; margin: 0;">
+                    Where the coin is kept, the pulse begins,<br>
+                    On to the sign where the lemon mallard swims.<br>
+                    One round trip leaves the truth concealed,<br>
+                    Only the double-cross is ever revealed.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    const secretSection = document.getElementById('secret-section');
+    const farmSection = document.getElementById('farm-section');
+    const secretScoreBox = document.getElementById('secret-score-box');
+    const farmScoreBox = document.getElementById('farm-score-box');
+    const hideBtn = document.getElementById('hide-btn');
+    const hideFarmBtn = document.getElementById('hide-farm-btn');
+    const riddleText = document.getElementById('riddle-text');
+    const gradBar = document.getElementById('grad-progress');
+    const nameField = document.getElementById('name-field');
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    const v = "v60"; 
+
+    // Sound Logic
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playUnlockSound() {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } catch(e) {}
+    }
+
+    // Confetti
+    let particles = [];
+    function createConfetti() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                r: Math.random() * 6 + 4,
+                d: Math.random() * 10,
+                color: ["#ff6b6b", "#4ecdc4", "#fbc31", "#a29bfe"][Math.floor(Math.random() * 4)],
+                tilt: Math.random() * 10 - 10
+            });
+        }
+    }
+    function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, i) => {
+            ctx.beginPath(); ctx.lineWidth = p.r; ctx.strokeStyle = p.color;
+            ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+            ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+            ctx.stroke();
+            p.y += Math.cos(p.d) + 1 + p.r / 2;
+            p.tilt = Math.sin(p.d) * 15;
+            if (p.y > canvas.height) particles.splice(i, 1);
+        });
+        if (particles.length > 0) requestAnimationFrame(drawConfetti);
+    }
+
+    // Name Logic
+    nameField.addEventListener('input', updateNameLabels);
+    function clearName() { nameField.value = ""; updateNameLabels(); }
+    function updateNameLabels() {
+        const name = nameField.value.trim().toUpperCase();
+        const labels = document.querySelectorAll('.letter-label');
+        localStorage.setItem('crawl_name_'+v, nameField.value);
+        labels.forEach((label, i) => {
+            const defaults = ["1st", "2nd", "3rd", "4th"];
+            label.innerText = name[i] ? name[i] : defaults[i];
+            label.style.color = name[i] ? "var(--primary)" : "#95a5a6";
+            label.style.fontWeight = name[i] ? "bold" : "normal";
+        });
+    }
+
+    // Timer Logic
+    let timerInterval;
+    const timerDisplay = document.getElementById('countdown');
+    const timerTrigger = document.getElementById('timer-trigger');
+    timerTrigger.addEventListener('change', function() {
+        if (this.checked) { startTimer(120); } 
+        else { clearInterval(timerInterval); timerDisplay.style.display = 'none'; }
+    });
+    function startTimer(duration) {
+        timerDisplay.style.display = 'block';
+        let timer = duration, min, sec;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(function () {
+            min = parseInt(timer / 60, 10); sec = parseInt(timer % 60, 10);
+            timerDisplay.textContent = (min < 10 ? "0"+min : min) + ":" + (sec < 10 ? "0"+sec : sec);
+            if (--timer < 0) { clearInterval(timerInterval); alert("Challenge Complete!"); }
+        }, 1000);
+    }
+
+    // Sequence Tap Logic
+    let inputSeq = "";
+    function tap(letter) {
+        inputSeq += letter;
+        if (inputSeq.includes("BNBN")) { unlockSecrets(true); inputSeq = ""; }
+        else if (inputSeq.includes("BWBCNC")) { unlockFarm(true); inputSeq = ""; }
+        else if (!"BNBN".startsWith(inputSeq) && !"BWBCNC".startsWith(inputSeq)) { 
+            inputSeq = (letter === "B") ? "B" : ""; 
+        }
+    }
+
+    // Unlock / Hide Logic
+    function unlockSecrets(isFreshUnlock = false) {
+        secretSection.style.display = 'block'; secretScoreBox.style.display = 'block'; hideBtn.style.display = 'block';
+        localStorage.setItem('unlocked_'+v, 'true'); localStorage.setItem('hidden_'+v, 'false'); 
+        calculateScore();
+        if (isFreshUnlock) {
+            playUnlockSound(); createConfetti(); drawConfetti();
+            setTimeout(() => { secretSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+        }
+    }
+    function hideSecrets() {
+        secretSection.style.display = 'none'; secretScoreBox.style.display = 'none'; hideBtn.style.display = 'none';
+        localStorage.setItem('hidden_'+v, 'true'); calculateScore();
+    }
+    function unlockFarm(isFreshUnlock = false) {
+        farmSection.style.display = 'block'; farmScoreBox.style.display = 'block'; hideFarmBtn.style.display = 'block';
+        localStorage.setItem('farm_unlocked_'+v, 'true'); localStorage.setItem('farm_hidden_'+v, 'false'); 
+        calculateScore();
+        if (isFreshUnlock) {
+            playUnlockSound(); createConfetti(); drawConfetti();
+            setTimeout(() => { farmSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+        }
+    }
+    function hideFarm() {
+        farmSection.style.display = 'none'; farmScoreBox.style.display = 'none'; hideFarmBtn.style.display = 'none';
+        localStorage.setItem('farm_hidden_'+v, 'true'); calculateScore();
+    }
+
+    function toggleRiddle() { 
+        const isHidden = riddleText.style.display === 'none';
+        riddleText.style.display = isHidden ? 'block' : 'none'; 
+        if(isHidden) setTimeout(() => { riddleText.scrollIntoView({ behavior: 'smooth' }); }, 100);
+    }
+
+    // Dependency Logic
+    function updateLocks() {
+        document.querySelectorAll('.challenge-card').forEach(card => {
+            const root = card.querySelector('.root-trigger'), bonusSection = card.querySelector('.bonus-section');
+            if (root && bonusSection) {
+                if (root.checked) bonusSection.classList.remove('locked');
+                else {
+                    bonusSection.classList.add('locked');
+                    bonusSection.querySelectorAll('input').forEach(cb => { 
+                        cb.checked = false; 
+                        localStorage.setItem('ch_'+v+'_'+Array.from(checkboxes).indexOf(cb), 'false'); 
+                    });
+                }
+            }
+        });
+
+        // Cat selfie dependencies
+        const c1 = document.getElementById('cat-1'), c2 = document.getElementById('cat-2'), c3 = document.getElementById('cat-3'), w3 = document.getElementById('cat-3-wrapper');
+        if (c1 && c2 && c1.checked && c2.checked) w3.classList.remove('locked');
+        else if (w3) { w3.classList.add('locked'); c3.checked = false; }
+
+        // Grad cap progress
+        const g1 = document.getElementById('grad-1'), g2 = document.getElementById('grad-2'), g3 = document.getElementById('grad-3'), w2 = document.getElementById('grad-2-wrapper'), w3g = document.getElementById('grad-3-wrapper');
+        let prog = 0;
+        if (g1 && g1.checked) { w2.classList.remove('locked'); prog = 33.3; } else if (w2) { w2.classList.add('locked'); g2.checked = false; }
+        if (g1 && g1.checked && g2 && g2.checked) { w3g.classList.remove('locked'); prog = 66.6; } else if (w3g) { w3g.classList.add('locked'); g3.checked = false; }
+        if (g1 && g1.checked && g2 && g2.checked && g3 && g3.checked) prog = 100;
+        if (gradBar) gradBar.style.width = prog + "%";
+    }
+
+    // Final Score Calculation
+    function calculateScore() {
+        let b = 0, mb = 0, bo = 0, mbo = 0, s = 0, ms = 0, f = 0, mf = 0;
+        document.querySelectorAll('.base-chk').forEach(c => { mb += 1; if(c.checked) b += 1; });
+        document.querySelectorAll('.bonus-chk').forEach(c => { mbo += 1; if(c.checked) bo += 1; });
+        
+        if (window.getComputedStyle(secretSection).display === 'block') {
+            document.querySelectorAll('.secret-chk').forEach(c => { let p = parseInt(c.dataset.points) || 1; ms += p; if(c.checked) s += p; });
+        }
+        if (window.getComputedStyle(farmSection).display === 'block') {
+            document.querySelectorAll('.farm-chk').forEach(c => { let p = parseInt(c.dataset.points) || 1; mf += p; if(c.checked) f += p; });
+        }
+
+        document.getElementById('base-score').innerText = b; document.getElementById('max-base').innerText = mb;
+        document.getElementById('bonus-score').innerText = bo; document.getElementById('max-bonus').innerText = mbo;
+        document.getElementById('secret-score').innerText = s; document.getElementById('max-secret').innerText = ms;
+        document.getElementById('farm-score').innerText = f; document.getElementById('max-farm').innerText = mf;
+        document.getElementById('total-score').innerText = b + bo + s + f; document.getElementById('max-total').innerText = mb + mbo + ms + mf;
+    }
+
+    // Initialization
+    window.onload = () => {
+        if(localStorage.getItem('unlocked_'+v) === 'true' && localStorage.getItem('hidden_'+v) !== 'true') unlockSecrets(false);
+        if(localStorage.getItem('farm_unlocked_'+v) === 'true' && localStorage.getItem('farm_hidden_'+v) !== 'true') unlockFarm(false);
+        if(localStorage.getItem('crawl_name_'+v)) { nameField.value = localStorage.getItem('crawl_name_'+v); updateNameLabels(); }
+        checkboxes.forEach((cb, i) => { if(localStorage.getItem('ch_'+v+'_'+i) === 'true') cb.checked = true; });
+        updateLocks(); calculateScore();
+    };
+
+    checkboxes.forEach((cb, i) => {
+        cb.addEventListener('change', () => { 
+            localStorage.setItem('ch_'+v+'_'+i, cb.checked); 
+            updateLocks(); 
+            calculateScore(); 
+        });
+    });
+
+    function resetScores() { if(confirm("Reset progress?")) { localStorage.clear(); location.reload(); }}
+</script>
+</body>
+</html>
