@@ -170,7 +170,7 @@
         <div class="challenge-desc">Perform your best superhero impersonation.</div>
         <label class="checkbox-item"><input type="checkbox" class="base-chk root-trigger" data-points="1"> Perform impersonation</label>
         <div class="bonus-section locked">
-            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> A non-group member guesses correctly.</label>
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> A non-group member guesses correctly. (You cannot say the hero's name or show a photo)</label>
             <label class="checkbox-item"><input type="checkbox" class="bonus-chk" data-points="1"> Impersonate Iron Man</label>
         </div>
     </div>
@@ -203,9 +203,9 @@
         <div class="challenge-desc">Find a cat and take a selfie with it.</div>
         <label class="checkbox-item"><input type="checkbox" class="base-chk root-trigger" id="cat-1" data-points="1"> Find a cat and take a selfie</label>
         <div class="bonus-section locked">
-            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" id="cat-2" data-points="1"> Find a second cat</label>
+            <label class="checkbox-item"><input type="checkbox" class="bonus-chk" id="cat-2" data-points="1"> Find a second cat and take a selfie</label>
             <div id="cat-3-wrapper" class="locked">
-                <label class="checkbox-item" style="margin-left: 15px;"><input type="checkbox" class="bonus-chk" id="cat-3" data-points="1"> Find a third cat</label>
+                <label class="checkbox-item" style="margin-left: 15px;"><input type="checkbox" class="bonus-chk" id="cat-3" data-points="1"> Find a third cat and take a selfie</label>
             </div>
         </div>
     </div>
@@ -246,7 +246,10 @@
         <div class="challenge-desc">Order <b>four</b> different drinks starting with the first <b>four</b> letters of your name.</div>
         <div class="example-box">
             <i>Example for <b>Tracey</b>:</i><br>
-            <span class="acrostic"><b>T</b>equila Sunrise, <b>R</b>ibena, <b>A</b>perol Spritz, <b>C</b>rown Lager</span>
+            <span class="acrostic"><b>T</b>equila Sunrise</span>
+            <span class="acrostic"><b>R</b>ibena</span>
+            <span class="acrostic"><b>A</b>perol Spritz</span>
+            <span class="acrostic"><b>C</b>rown Lager</span>
         </div>
         <div class="name-wrapper">
             <input type="text" id="name-field" class="name-input" placeholder="Type your name..." maxlength="20">
@@ -262,37 +265,47 @@
 
     <div class="challenge-card">
         <div class="challenge-title" onclick="this.parentElement.querySelector('input').click()">💬 The Scripted Order</div>
-        <div class="challenge-desc">Order your drink using only scripted phrases.</div>
-        <label class="checkbox-item"><input type="checkbox" class="base-chk" data-points="1"> Ordered successfully using script</label>
+        <div class="challenge-desc">You are forbidden from using standard drink names. You must order your drink using <b>only</b> one of these three scripted phrases:</div>
+        <div class="example-box">
+            1. "I'll have the usual, thanks."<br>
+            2. "Surprise me."<br>
+            3. "I'll have what they're having." (Points to a non-group member)
+        </div>
+        <label class="checkbox-item"><input type="checkbox" class="base-chk" data-points="1"> Ordered successfully using the script</label>
     </div>
 
     <div id="secret-section" class="challenge-card secret-card">
         <div class="challenge-title" style="color: var(--secret); font-size: 1.2rem;">🕵️ Extra Secrets</div>
         <div style="margin-bottom: 20px;">
-            <div class="challenge-title">📣 Public Embarrassment Tour (1pt each)</div>
+            <div class="challenge-title">📣 The Public Embarrassment Tour (1pt each)</div>
+            <div class="challenge-desc">Announce your arrival at each venue with a specific catchphrase.</div>
             <div class="flipper-grid">
-                <div class="flipper-loc"><span>Bank Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
-                <div class="flipper-loc"><span>Websters Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
-                <div class="flipper-loc"><span>Kelly’s Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
-                <div class="flipper-loc"><span>Cooper’s Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
-                <div class="flipper-loc"><span>Newtown Catchphrase</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Bank: "I'm here to make a deposit!"</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Websters: "I've got three levels of thirst for three levels of bars!"</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Kelly’s: "Is there a pot of gold at this bar?"</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>Cooper’s: "I’ve come to barrel through!"</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
+                <div class="flipper-loc"><span>The Newtown Hotel: "New town, same old thirst!"</span> <input type="checkbox" class="secret-chk" data-points="1"></div>
             </div>
         </div>
         <div style="margin-bottom: 15px;">
-            <div class="challenge-title">🌍 Polyglot Principle (4 pts)</div>
-            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Phrase mastered</label>
+            <div class="challenge-title">🌍 The Polyglot Principle (4 pts)</div>
+            <div class="challenge-desc">Learn and say "We need leadership" in a new language.</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Phrase mastered and performed</label>
         </div>
         <div style="margin-bottom: 15px;">
-            <div class="challenge-title">🍷 Glandular Redeemer (3 pts)</div>
-            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="3"> Buy Owen a drink</label>
+            <div class="challenge-title">🍷 The Glandular Redeemer (3 pts)</div>
+            <div class="challenge-desc">A selfless act of refreshment: Buy Owen a drink.</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="3"> Bounty delivered</label>
         </div>
         <div style="margin-bottom: 15px;">
-            <div class="challenge-title">🥚 Easter Egg (4 pts)</div>
-            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Consume a whole egg</label>
+            <div class="challenge-title">🥚 Easter Is Over But Not Forgotten (4 pts)</div>
+            <div class="challenge-desc">Acquire and consume a whole egg mid-crawl.</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Egg consumed</label>
         </div>
         <div style="margin-bottom: 15px;">
-            <div class="challenge-title">🥧 Daniella Dish (4 pts)</div>
-            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Consume a pie</label>
+            <div class="challenge-title">🥧 The Daniella Dish (4 pts)</div>
+            <div class="challenge-desc">Acquire and consume a whole or slice of a pie (sweet or savoury) mid-crawl.</div>
+            <label class="checkbox-item"><input type="checkbox" class="secret-chk" data-points="4"> Pie consumed</label>
         </div>
     </div>
 
@@ -300,18 +313,18 @@
         <div class="challenge-title" style="color: var(--farm); font-size: 1.2rem;">🚜 The Barnyard Bypass</div>
         <div style="margin-bottom: 15px;">
             <div class="challenge-title">🐥 The Poultry Promenade (9 pts)</div>
-            <div class="challenge-desc">Continuously make chicken noises as you cross the road from The Bank to Websters. Don't be a chicken!</div>
+            <div class="challenge-desc">Continuously make chicken noises as you cross the road from The Bank to Websters. Don't be a chicken—actually, do. Feathers optional, dignity discouraged.</div>
             <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Crossed the road clucking</label>
         </div>
         <div style="margin-bottom: 15px;">
             <div class="challenge-title">🐄 The Bovine Boulevard (9 pts)</div>
-            <div class="challenge-desc">Make cow noises on the walk between Websters & Kelly’s or Kelly’s & The Cooper's. A truly legend-dairy walk.</div>
+            <div class="challenge-desc">Make cow noises on the walk between either Websters and Kelly’s or Kelly’s and The Cooper's. A truly legend-dairy performance is required.</div>
             <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Moo-ved between stops</label>
         </div>
         <div style="margin-bottom: 15px;">
             <div class="challenge-title">🐎 The Equestrian Expressway (9 pts)</div>
-            <div class="challenge-desc">Make horse noises while crossing the road between The Cooper's and The Newtown Hotel. Quit horsing around!</div>
-            <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Neigh-ed across the road</label>
+            <div class="challenge-desc">Make horse noises while crossing the road between The Cooper's and The Newtown Hotel. Stop horsing around and gallop to the finish.</div>
+            <label class="checkbox-item"><input type="checkbox" class="farm-chk" data-points="9"> Galloped across the finish</label>
         </div>
     </div>
 
@@ -348,9 +361,8 @@
     const nameField = document.getElementById('name-field');
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
-    const v = "v60"; 
+    const v = "v65"; 
 
-    // Sound Logic
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playUnlockSound() {
         try {
@@ -366,7 +378,6 @@
         } catch(e) {}
     }
 
-    // Confetti
     let particles = [];
     function createConfetti() {
         canvas.width = window.innerWidth;
@@ -396,7 +407,6 @@
         if (particles.length > 0) requestAnimationFrame(drawConfetti);
     }
 
-    // Name Logic
     nameField.addEventListener('input', updateNameLabels);
     function clearName() { nameField.value = ""; updateNameLabels(); }
     function updateNameLabels() {
@@ -411,7 +421,6 @@
         });
     }
 
-    // Timer Logic
     let timerInterval;
     const timerDisplay = document.getElementById('countdown');
     const timerTrigger = document.getElementById('timer-trigger');
@@ -430,7 +439,6 @@
         }, 1000);
     }
 
-    // Sequence Tap Logic
     let inputSeq = "";
     function tap(letter) {
         inputSeq += letter;
@@ -441,7 +449,6 @@
         }
     }
 
-    // Unlock / Hide Logic
     function unlockSecrets(isFreshUnlock = false) {
         secretSection.style.display = 'block'; secretScoreBox.style.display = 'block'; hideBtn.style.display = 'block';
         localStorage.setItem('unlocked_'+v, 'true'); localStorage.setItem('hidden_'+v, 'false'); 
@@ -475,7 +482,6 @@
         if(isHidden) setTimeout(() => { riddleText.scrollIntoView({ behavior: 'smooth' }); }, 100);
     }
 
-    // Dependency Logic
     function updateLocks() {
         document.querySelectorAll('.challenge-card').forEach(card => {
             const root = card.querySelector('.root-trigger'), bonusSection = card.querySelector('.bonus-section');
@@ -490,13 +496,10 @@
                 }
             }
         });
-
-        // Cat selfie dependencies
         const c1 = document.getElementById('cat-1'), c2 = document.getElementById('cat-2'), c3 = document.getElementById('cat-3'), w3 = document.getElementById('cat-3-wrapper');
         if (c1 && c2 && c1.checked && c2.checked) w3.classList.remove('locked');
         else if (w3) { w3.classList.add('locked'); c3.checked = false; }
 
-        // Grad cap progress
         const g1 = document.getElementById('grad-1'), g2 = document.getElementById('grad-2'), g3 = document.getElementById('grad-3'), w2 = document.getElementById('grad-2-wrapper'), w3g = document.getElementById('grad-3-wrapper');
         let prog = 0;
         if (g1 && g1.checked) { w2.classList.remove('locked'); prog = 33.3; } else if (w2) { w2.classList.add('locked'); g2.checked = false; }
@@ -505,7 +508,6 @@
         if (gradBar) gradBar.style.width = prog + "%";
     }
 
-    // Final Score Calculation
     function calculateScore() {
         let b = 0, mb = 0, bo = 0, mbo = 0, s = 0, ms = 0, f = 0, mf = 0;
         document.querySelectorAll('.base-chk').forEach(c => { mb += 1; if(c.checked) b += 1; });
@@ -525,7 +527,6 @@
         document.getElementById('total-score').innerText = b + bo + s + f; document.getElementById('max-total').innerText = mb + mbo + ms + mf;
     }
 
-    // Initialization
     window.onload = () => {
         if(localStorage.getItem('unlocked_'+v) === 'true' && localStorage.getItem('hidden_'+v) !== 'true') unlockSecrets(false);
         if(localStorage.getItem('farm_unlocked_'+v) === 'true' && localStorage.getItem('farm_hidden_'+v) !== 'true') unlockFarm(false);
